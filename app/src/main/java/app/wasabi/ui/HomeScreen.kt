@@ -212,7 +212,7 @@ private fun ProfileBar(state: Load<Profile>, modifier: Modifier = Modifier) {
         Column(Modifier.weight(1f)) {
             Text(
                 p?.user ?: "…",
-                color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                color = Palette.Text, fontSize = Type.title(15), fontWeight = Type.titleWeight,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             p?.richPresence?.let {
@@ -241,8 +241,9 @@ fun CardGrid(state: LazyGridState, modifier: Modifier = Modifier, content: LazyG
         state = state,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        // Expressive rows breathe a little more (they also lift when focused).
+        verticalArrangement = Arrangement.spacedBy(if (Design.expressive) 8.dp else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (Design.expressive) 8.dp else 6.dp),
         content = content,
     )
 }
@@ -264,7 +265,7 @@ private fun PlayingTab(vm: AppViewModel) {
                 if (undo != null) {
                     fullWidthItem("undo") {
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.Surface)
+                            Modifier.fillMaxWidth().clip(Design.cardShape).background(Palette.Surface)
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -517,7 +518,7 @@ private fun Stats(p: Profile) {
         p.memberSince?.let { Stat("Member since", fullDate(it), Palette.Text) }
         p.richPresence?.let {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.Surface).padding(10.dp),
+                Modifier.fillMaxWidth().clip(Design.cardShape).background(Palette.Surface).padding(10.dp),
             ) {
                 Text("Last seen", color = Palette.Dim, fontSize = 11.sp)
                 Text(it, color = Palette.Text, fontSize = 13.sp)
@@ -529,7 +530,7 @@ private fun Stats(p: Profile) {
 @Composable
 private fun Stat(label: String, value: String, color: Color) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.Surface)
+        Modifier.fillMaxWidth().clip(Design.cardShape).background(Palette.Surface)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

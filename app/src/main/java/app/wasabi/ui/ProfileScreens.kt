@@ -82,7 +82,7 @@ fun AwardsScreen(vm: AppViewModel) {
 @Composable
 private fun CountTile(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(10.dp)).background(Palette.Surface).padding(vertical = 8.dp),
+        modifier.clip(Design.cardShape).background(Palette.Surface).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(num(value), color = color, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -182,14 +182,14 @@ private fun StatsContent(vm: AppViewModel, unlocks: List<Unlock>) {
             }
         }
         fullWidthItem("weeks") {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.Surface).padding(10.dp)) {
+            Column(Modifier.fillMaxWidth().clip(Design.cardShape).background(Palette.Surface).padding(10.dp)) {
                 Text("Points per week", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 WeeklyBars(days, today)
             }
         }
         fullWidthItem("calendar") {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.Surface).padding(10.dp)) {
+            Column(Modifier.fillMaxWidth().clip(Design.cardShape).background(Palette.Surface).padding(10.dp)) {
                 Text("Unlock calendar", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text("Each square is a day; brighter means more unlocks", color = Palette.Dim, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
@@ -269,7 +269,7 @@ private fun Calendar(days: Map<LocalDate, List<Unlock>>, today: LocalDate) {
 @Composable
 fun ScreenTitle(title: String, sub: String? = null) {
     Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)) {
-        Text(title, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Palette.Text, fontSize = Type.title(17), fontWeight = Type.titleWeight)
         if (sub != null) Text(sub, color = Palette.Dim, fontSize = 11.sp)
     }
 }

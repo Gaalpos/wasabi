@@ -111,7 +111,7 @@ private fun GameHeader(vm: AppViewModel, screen: Screen.Game, g: GameDetail) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Thumb(g.iconUrl, 48.dp)
             Column(Modifier.weight(1f)) {
-                Text(g.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(g.title, color = Palette.Text, fontSize = Type.title(16), fontWeight = Type.titleWeight, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(g.console, color = Palette.Dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     AwardTag(g.award)
@@ -342,7 +342,7 @@ private fun CompareTab(vm: AppViewModel, st: GameState) {
 @Composable
 private fun SectionHeading(title: String, sub: String) {
     Column(Modifier.padding(start = 2.dp, top = 6.dp, bottom = 2.dp)) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Palette.Text, fontSize = Type.title(15), fontWeight = Type.titleWeight)
         Text(sub, color = Palette.Dim, fontSize = 11.sp)
     }
 }

@@ -30,7 +30,7 @@ fun AchievementScreen(vm: AppViewModel, screen: Screen.AchievementDetail) {
         ) {
             Thumb(a.badgeUrl, 64.dp, alpha = if (a.unlocked) 1f else 0.85f)
             Column(Modifier.weight(1f)) {
-                Text(a.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(a.title, color = Palette.Text, fontSize = Type.title(16), fontWeight = Type.titleWeight, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(a.description, color = Palette.Dim, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${a.points} pts" + (if (a.trueRatio > 0) " · ${num(a.trueRatio)} RetroPoints" else "") + " · ${screen.gameTitle}",
@@ -98,5 +98,5 @@ fun AchievementScreen(vm: AppViewModel, screen: Screen.AchievementDetail) {
 
 @Composable
 private fun Heading2(text: String) {
-    Text(text, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 2.dp, top = 8.dp))
+    Text(text, color = Palette.Text, fontSize = Type.title(15), fontWeight = Type.titleWeight, modifier = Modifier.padding(start = 2.dp, top = 8.dp))
 }

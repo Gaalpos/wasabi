@@ -531,6 +531,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Reads the device-only settings (at start, and after importing a backup). */
     private fun applySettings(imported: Boolean = false) {
         Palette.accent = AccentColor.entries.find { it.name == prefs.accent } ?: AccentColor.Wasabi
+        Design.style = DesignStyle.entries.find { it.name == prefs.design } ?: DesignStyle.Expressive
         Controls.refresh = RefreshButton.entries.find { it.name == prefs.refreshButton } ?: RefreshButton.R2
         enabledTabs = prefs.tabs
             ?.split(',')?.mapNotNull { n -> HomeTab.entries.find { it.name == n } }?.toSet()
@@ -597,6 +598,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (following == null) loadTab(HomeTab.Following)
         }
         app.wasabi.data.Background.schedule(getApplication())
+    }
+
+    fun setDesign(d: DesignStyle) {
+        Design.style = d
+        prefs.design = d.name
     }
 
     fun setRefreshButton(b: RefreshButton) {
@@ -1407,7 +1413,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         HomeTab.Browse -> if (searchQuery.isNotBlank()) searchResults().map { "sg:${it.id}" }
             else listOf("list:MostPlayed", "list:Hacks") + visibleCommunity.map { "community:${it.name}" } + sortedConsoles().let { (fav, rest) -> (fav + rest).map { "c:${it.id}" } }
         HomeTab.Profile -> listOf("p:awards", "p:stats", "signout")
-        HomeTab.Settings -> listOf("upd", "web", "notif", "backup:export", "backup:import") + CommunityKind.entries.map { "bl:${it.name}" } + controlsHelp().indices.map { "ctl:$it" } + RefreshButton.entries.map { "rb:${it.name}" } + (if (hiddenPlaying.isNotEmpty()) listOf("hidden") else emptyList()) + AccentColor.entries.map { "ac:${it.name}" } +
+        HomeTab.Settings -> listOf("upd", "web", "notif", "backup:export", "backup:import") + CommunityKind.entries.map { "bl:${it.name}" } + controlsHelp().indices.map { "ctl:$it" } + RefreshButton.entries.map { "rb:${it.name}" } + (if (hiddenPlaying.isNotEmpty()) listOf("hidden") else emptyList()) + DesignStyle.entries.map { "ds:${it.name}" } + AccentColor.entries.map { "ac:${it.name}" } +
             tabOrder.map { "tab:${it.name}" }
     }
 

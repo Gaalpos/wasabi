@@ -577,7 +577,7 @@ class Prefs(context: Context) {
      */
     private val backupKeys = listOf(
         "accent", "tabs", "tabOrder", "refreshButton", "favConsoles",
-        "hiddenPlaying", "hiddenBrowseLists", "notifications", "achSort",
+        "hiddenPlaying", "hiddenBrowseLists", "notifications", "achSort", "design",
     )
 
     fun exportBackup(): String {
@@ -622,6 +622,11 @@ class Prefs(context: Context) {
     var webSignedIn: Boolean
         get() = sp.getBoolean("webSignedIn", false)
         set(v) = sp.edit().putBoolean("webSignedIn", v).apply()
+
+    /** Look of the app (DesignStyle name); null means Material 3 Expressive. */
+    var design: String?
+        get() = sp.getString("design", null)
+        set(v) = sp.edit().putString("design", v).apply()
 
     /** Achievement order on game pages (AchSort name). */
     var achSort: String?

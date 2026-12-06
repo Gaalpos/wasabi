@@ -1,5 +1,19 @@
 package app.wasabi.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
@@ -100,13 +114,48 @@ enum class AccentColor(val label: String, val color: Color) {
     Gold("Gold", Color(0xFFF5B700)),
 }
 
+/** The app's look, chosen in Settings → Design. */
+enum class DesignStyle(val label: String, val blurb: String) {
+    Expressive("Material 3 Expressive", "Rounder shapes that morph on focus, colors tinted by your accent, bouncy motion and wavy progress"),
+    Classic("Wasabi classic", "Flat and compact: true black, outlines and thin progress bars"),
+}
+
+/**
+ * The active design. Material 3 Expressive is built into Wasabi's own
+ * components (rows, pills, progress, loading, titles) rather than stock
+ * Material widgets, so it works the same with the D-pad.
+ */
+object Design {
+    var style by mutableStateOf(DesignStyle.Expressive)
+    val expressive get() = style == DesignStyle.Expressive
+
+    /** Game and badge pictures. */
+    val thumbShape: Shape get() = RoundedCornerShape(if (expressive) 14.dp else 8.dp)
+    /** Cards and panels (stat tiles, update box, …). */
+    val cardShape: Shape get() = RoundedCornerShape(if (expressive) 22.dp else 10.dp)
+        /** Small labels (Mastered, HARDCORE, …). */
+    val chipShape: Shape get() = if (expressive) RoundedCornerShape(50) else RoundedCornerShape(4.dp)
+
+    /** A bouncy spring for shapes and sizes (classic: a quick settle). */
+    fun <T> bouncy(visibility: T? = null) =
+        if (expressive) spring(dampingRatio = 0.55f, stiffness = 500f, visibilityThreshold = visibility)
+        else spring(dampingRatio = 1f, stiffness = 1500f, visibilityThreshold = visibility)
+}
+
+/** Title sizes: Expressive headings are bigger and heavier. */
+object Type {
+    fun title(base: Int): TextUnit = if (Design.expressive) (base + 4).sp else base.sp
+    val titleWeight: FontWeight get() = if (Design.expressive) FontWeight.ExtraBold else FontWeight.Bold
+}
+
 object Palette {
     /** The chosen accent. Composables that read [Accent] redraw when it changes. */
     var accent by mutableStateOf(AccentColor.Wasabi)
-    val Bg = Color(0xFF000000)          // true black for the AMOLED panel
-    val Surface = Color(0xFF141418)
-    val SurfaceHi = Color(0xFF26262E)
-    val Track = Color(0xFF2E2E36)
+    // Classic: true black for the AMOLED panel. Expressive: surfaces tinted by the accent.
+    val Bg: Color get() = if (Design.expressive) lerp(Color(0xFF000000), Accent, 0.035f) else Color(0xFF000000)
+    val Surface: Color get() = if (Design.expressive) lerp(Color(0xFF111113), Accent, 0.09f) else Color(0xFF141418)
+    val SurfaceHi: Color get() = if (Design.expressive) lerp(Color(0xFF1B1B1F), Accent, 0.22f) else Color(0xFF26262E)
+    val Track: Color get() = if (Design.expressive) lerp(Color(0xFF29292D), Accent, 0.16f) else Color(0xFF2E2E36)
     val Accent: Color get() = accent.color   // hardcore, focus, selection
     val Soft = Color(0xFFAFC0D8)        // softcore / silver
     val Text = Color(0xFFF2F2F5)
@@ -130,6 +179,13 @@ fun WasabiTheme(content: @Composable () -> Unit) {
             outline = Palette.Faint,
             error = Palette.Error,
         ),
+        shapes = if (Design.expressive) Shapes(
+            extraSmall = RoundedCornerShape(8.dp),
+            small = RoundedCornerShape(14.dp),
+            medium = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(28.dp),
+            extraLarge = RoundedCornerShape(36.dp),
+        ) else Shapes(),
         content = content,
     )
 }
@@ -155,9 +211,21 @@ fun FocusRow(
             vm.consumeFocus(focusKey)
         }
     }
-    val shape = RoundedCornerShape(12.dp)
+    // Expressive: corners grow and the row lifts a little when focused, on a spring.
+    val radius by animateDpAsState(
+        when {
+            !Design.expressive -> 12.dp
+            focused -> 26.dp
+            else -> 18.dp
+        },
+        Design.bouncy(Dp.VisibilityThreshold), label = "rowRadius",
+    )
+    val lift by animateFloatAsState(if (Design.expressive && focused) 1.015f else 1f, Design.bouncy(0.001f), label = "rowLift")
+    val bg by animateColorAsState(if (focused) Palette.SurfaceHi else Palette.Surface, label = "rowBg")
+    val shape = RoundedCornerShape(radius)
     val base = modifier
         .fillMaxWidth()
+        .graphicsLayer { scaleX = lift; scaleY = lift }
         .focusRequester(requester)
         .onFocusChanged {
             if (it.isFocused != focused) {
@@ -166,11 +234,11 @@ fun FocusRow(
             }
         }
         .clip(shape)
-        .background(if (focused) Palette.SurfaceHi else Palette.Surface)
+        .background(bg)
         .border(2.dp, if (focused) Palette.Accent else Color.Transparent, shape)
     val interactive = if (onClick != null) base.clickable(onClick = onClick) else base.focusable()
     Row(
-        interactive.padding(horizontal = 10.dp, vertical = 8.dp),
+        interactive.padding(horizontal = if (Design.expressive) 12.dp else 10.dp, vertical = if (Design.expressive) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
@@ -196,7 +264,18 @@ fun Pill(
             vm.consumeFocus(focusKey)
         }
     }
-    val shape = RoundedCornerShape(50)
+    // Expressive: a round pill that morphs to a rounded square when focused (spring).
+    val corner by animateFloatAsState(if (Design.expressive && focused) 28f else 50f, Design.bouncy(0.1f), label = "pillCorner")
+    val shape = RoundedCornerShape(percent = corner.toInt().coerceIn(0, 50))
+    val bg by animateColorAsState(
+        when {
+            selected -> Palette.Accent
+            focused -> Palette.SurfaceHi
+            else -> Palette.Surface
+        },
+        label = "pillBg",
+    )
+    val big = Design.expressive
     Box(
         modifier
             .focusRequester(requester)
@@ -205,16 +284,13 @@ fun Pill(
                 if (it.isFocused && focusKey != null) vm?.rememberFocus(focusKey)
             }
             .clip(shape)
-            .background(
-                when {
-                    selected -> Palette.Accent
-                    focused -> Palette.SurfaceHi
-                    else -> Palette.Surface
-                }
-            )
+            .background(bg)
             .border(2.dp, if (focused) (if (selected) Palette.Text else Palette.Accent) else Color.Transparent, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 5.dp else 6.dp),
+            .padding(
+                horizontal = if (compact) (if (big) 12.dp else 10.dp) else (if (big) 16.dp else 12.dp),
+                vertical = if (compact) (if (big) 6.dp else 5.dp) else (if (big) 8.dp else 6.dp),
+            ),
     ) {
         val tint = if (selected) Color.Black else Palette.Text
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,7 +303,7 @@ fun Pill(
                     text,
                     color = tint,
                     fontSize = if (compact) 12.sp else 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = if (big) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 1,
                 )
             }
@@ -333,7 +409,7 @@ fun ButtonBadge(key: String) {
 }
 
 @Composable
-fun Thumb(url: String?, size: Dp, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(8.dp), alpha: Float = 1f) {
+fun Thumb(url: String?, size: Dp, modifier: Modifier = Modifier, shape: Shape = Design.thumbShape, alpha: Float = 1f) {
     AsyncImage(
         model = url,
         contentDescription = null,
@@ -345,6 +421,10 @@ fun Thumb(url: String?, size: Dp, modifier: Modifier = Modifier, shape: Shape = 
 
 @Composable
 fun ProgressLine(fraction: Float, hardcore: Boolean, modifier: Modifier = Modifier) {
+    if (Design.expressive) {
+        WavyProgress(fraction, if (hardcore) Palette.Accent else Palette.Soft, modifier)
+        return
+    }
     Box(
         modifier
             .fillMaxWidth()
@@ -389,16 +469,17 @@ fun Tag(label: String, color: Color) {
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(Design.chipShape)
             .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .padding(horizontal = if (Design.expressive) 8.dp else 6.dp, vertical = 1.dp),
     )
 }
 
 @Composable
 fun LoadingView() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Palette.Accent, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
+        if (Design.expressive) ExpressiveLoading()
+        else CircularProgressIndicator(color = Palette.Accent, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
     }
 }
 
@@ -566,7 +647,12 @@ fun Modifier.swipeToSwitchTabs(onSwitch: (delta: Int) -> Unit): Modifier = compo
 
 /** Short slide in the direction of travel (+1 next tab, -1 previous), with a fade. */
 fun tabTransition(direction: Int): ContentTransform =
-    (slideInHorizontally(tween(200)) { w -> direction * w / 6 } + fadeIn(tween(200))) togetherWith
+    if (Design.expressive) {
+        // Expressive: a longer slide that settles on a spring.
+        (slideInHorizontally(spring(dampingRatio = 0.8f, stiffness = 320f, visibilityThreshold = IntOffset.VisibilityThreshold)) { w -> direction * w / 4 } +
+            fadeIn(tween(160))) togetherWith
+            (slideOutHorizontally(spring(stiffness = 420f, visibilityThreshold = IntOffset.VisibilityThreshold)) { w -> -direction * w / 4 } + fadeOut(tween(110)))
+    } else (slideInHorizontally(tween(200)) { w -> direction * w / 6 } + fadeIn(tween(200))) togetherWith
         (slideOutHorizontally(tween(150)) { w -> -direction * w / 6 } + fadeOut(tween(150)))
 
 /** Shown while Wasabi has no connection and is showing data saved earlier. */
@@ -603,7 +689,7 @@ fun HardcoreBadge(modifier: Modifier = Modifier) {
         color = Palette.Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(Design.chipShape)
             .background(Palette.Accent.copy(alpha = 0.16f))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     )
@@ -629,4 +715,71 @@ fun beatLabel(vm: AppViewModel, gameId: Int): String? {
     LaunchedEffect(gameId) { vm.ensureBeatTime(gameId) }
     val t = vm.beatTimes[gameId] ?: return null
     return if (t > 0) beatText(t) + " to beat" else null
+}
+
+/**
+ * Expressive progress: the filled part is a wave, then a small gap, the
+ * track, and a stop dot at the end (Material 3 Expressive style).
+ */
+@Composable
+private fun WavyProgress(fraction: Float, color: Color, modifier: Modifier = Modifier) {
+    val track = Palette.Track
+    val f by animateFloatAsState(fraction.coerceIn(0f, 1f), spring(dampingRatio = 0.9f, stiffness = 200f), label = "progress")
+    Canvas(modifier.fillMaxWidth().height(10.dp)) {
+        val stroke = 4.dp.toPx()
+        val cy = size.height / 2
+        val amp = 2.dp.toPx()
+        val wave = 18.dp.toPx()
+        val gap = 5.dp.toPx()
+        val start = stroke / 2
+        val end = size.width - stroke / 2
+        val fillEnd = start + (end - start) * f
+        if (f > 0f) {
+            val path = Path()
+            var x = start
+            path.moveTo(x, cy + amp * kotlin.math.sin(2 * Math.PI * x / wave).toFloat())
+            while (x < fillEnd) {
+                x = minOf(x + 2f, fillEnd)
+                path.lineTo(x, cy + amp * kotlin.math.sin(2 * Math.PI * x / wave).toFloat())
+            }
+            drawPath(path, color, style = Stroke(width = stroke, cap = StrokeCap.Round))
+        }
+        val trackStart = if (f > 0f) fillEnd + gap + stroke else start
+        if (trackStart < end) {
+            drawLine(track, Offset(trackStart, cy), Offset(end, cy), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawCircle(color, radius = stroke * 0.4f, center = Offset(end, cy))   // stop dot
+        }
+    }
+}
+
+/**
+ * Expressive loading indicator: a rotating, breathing scalloped shape in a
+ * tinted circle, like Material 3 Expressive's contained loading indicator.
+ */
+@Composable
+fun ExpressiveLoading(size: Dp = 48.dp) {
+    val t = rememberInfiniteTransition(label = "loading")
+    val turn by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "turn")
+    val pulse by t.animateFloat(0.06f, 0.16f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse")
+    val accent = Palette.Accent
+    val container = Palette.SurfaceHi
+    Canvas(Modifier.size(size)) {
+        drawCircle(container)
+        val r = this.size.minDimension * 0.3f
+        val cx = this.size.width / 2
+        val cy = this.size.height / 2
+        val lobes = 7
+        val path = Path()
+        val steps = 140
+        for (i in 0..steps) {
+            val a = 2 * Math.PI * i / steps
+            val rr = r * (1 + pulse * kotlin.math.cos(lobes * a)).toFloat()
+            val ang = a + Math.toRadians(turn.toDouble())
+            val x = cx + rr * kotlin.math.cos(ang).toFloat()
+            val y = cy + rr * kotlin.math.sin(ang).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path, accent)
+    }
 }

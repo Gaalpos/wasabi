@@ -153,6 +153,17 @@ fun SettingsTab(vm: AppViewModel) {
                 if (on) Text("Selected", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
+        fullWidthItem("h:design") { Heading("Design", "How Wasabi looks") }
+        items(DesignStyle.entries, key = { "ds:${it.name}" }) { d ->
+            val on = Design.style == d
+            FocusRow("ds:${d.name}", vm, onClick = { vm.setDesign(d) }) {
+                Column(Modifier.weight(1f)) {
+                    Text(d.label, color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(d.blurb, color = Palette.Dim, fontSize = 11.sp)
+                }
+                if (on) Text("Selected", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
         fullWidthItem("h:accent") { Heading("Accent color", "Used for highlights, selection and hardcore unlocks") }
         items(AccentColor.entries, key = { "ac:${it.name}" }) { c ->
             val on = Palette.accent == c
@@ -195,7 +206,7 @@ private fun MoveArrow(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 private fun Heading(title: String, sub: String) {
     Column(Modifier.padding(start = 2.dp, top = 10.dp, bottom = 2.dp)) {
-        Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Palette.Text, fontSize = Type.title(15), fontWeight = Type.titleWeight)
         Text(sub, color = Palette.Dim, fontSize = 11.sp)
     }
 }

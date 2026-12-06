@@ -32,7 +32,7 @@ fun UpdateBanner(vm: AppViewModel) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(Design.cardShape)
             .background(Palette.Accent.copy(alpha = 0.14f))
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
