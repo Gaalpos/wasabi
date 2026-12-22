@@ -1,5 +1,6 @@
 package app.wasabi.ui
 
+import app.wasabi.BuildConfig
 import app.wasabi.data.Background
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,7 +43,10 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SettingsTab(vm: AppViewModel) {
     CardGrid(vm.listState(HomeTab.Settings)) {
-        fullWidthItem("h:updates") { Heading("Updates", "New versions come from GitHub. Android asks you to confirm each install.") }
+        fullWidthItem("h:updates") {
+            if (BuildConfig.SELF_UPDATE) Heading("Updates", "New versions come from GitHub. Android asks you to confirm each install.")
+            else Heading("Updates", "New versions come through F-Droid.")
+        }
         fullWidthItem("upd") { UpdateSettingsRow(vm) }
         fullWidthItem("h:web") { Heading("RetroAchievements website", "Only used to add and remove Want to Play games") }
         fullWidthItem("web") {

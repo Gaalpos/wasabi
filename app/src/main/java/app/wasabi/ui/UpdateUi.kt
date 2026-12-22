@@ -1,5 +1,6 @@
 package app.wasabi.ui
 
+import app.wasabi.BuildConfig
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -60,6 +61,17 @@ fun UpdateBanner(vm: AppViewModel) {
 /** The Updates block in Settings: status, one action, and release notes. */
 @Composable
 fun UpdateSettingsRow(vm: AppViewModel) {
+    if (!BuildConfig.SELF_UPDATE) {
+        // F-Droid build: just the installed version, kept focusable so the
+        // Settings focus order stays the same.
+        FocusRow("upd", vm, onClick = {}) {
+            Column(Modifier.weight(1f)) {
+                Text("Wasabi ${vm.installedVersion}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Installed from F-Droid", color = Palette.Dim, fontSize = 11.sp)
+            }
+        }
+        return
+    }
     val u = vm.update
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FocusRow(

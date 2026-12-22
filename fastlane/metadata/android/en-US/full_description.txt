@@ -1,0 +1,12 @@
+<p>Wasabi is a <a href="https://retroachievements.org">RetroAchievements</a> viewer built for Android handhelds like the Retroid Pocket, and it works on phones and tablets too. It uses a true-black AMOLED theme and can be driven entirely with the built-in buttons or by touch.</p>
+<ul>
+<li><b>Playing:</b> your recently played games with progress bars</li>
+<li><b>For You:</b> the Achievement of the Week and games you're close to mastering</li>
+<li><b>Want to Play</b>, <b>Library</b> and your <b>Unlocks</b> from the last 30 days</li>
+<li><b>Following:</b> the players you follow and what they're playing</li>
+<li><b>Browse:</b> search every game with achievements, by system, most played or hacks</li>
+<li><b>Profile:</b> rank, points, an awards wall and unlock stats</li>
+<li>Per-game achievements, leaderboards, series, similar games and comparisons with friends</li>
+<li>Unlock and mastery notifications, plus home screen widgets</li>
+</ul>
+<p>You need a RetroAchievements account and its Web API key, which you can find in your account settings on the website.</p>

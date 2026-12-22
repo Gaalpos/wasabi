@@ -5,6 +5,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// F-Droid builds pass -Pfdroid: no in-app updater and no install permission,
+// since F-Droid delivers the updates itself.
+val fdroid = providers.gradleProperty("fdroid").isPresent
+
 android {
     namespace = "app.wasabi"
     compileSdk = 36
@@ -13,8 +17,17 @@ android {
         applicationId = "app.wasabi"
         minSdk = 26          // Retroid Pocket Classic ships Android 14 (API 34)
         targetSdk = 36
-        versionCode = 35
-        versionName = "1.34"
+        versionCode = 36
+        versionName = "1.35"
+        buildConfigField("boolean", "SELF_UPDATE", (!fdroid).toString())
+    }
+
+    // The updater's permission lives in its own manifest, merged only into
+    // GitHub builds.
+    if (!fdroid) {
+        listOf("debug", "release").forEach {
+            sourceSets.getByName(it).manifest.srcFile("src/selfupdate/AndroidManifest.xml")
+        }
     }
 
     buildTypes {
@@ -38,6 +51,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

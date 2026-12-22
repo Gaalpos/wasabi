@@ -124,6 +124,9 @@ Updates only install over an APK signed with the same key. Release builds
 are signed with this machine's debug key, so build releases on the same
 machine, or set up a release keystore and reinstall once.
 
+F-Droid builds pass `-Pfdroid`, which leaves the updater out along with its
+install permission: F-Droid delivers those updates itself.
+
 ## Project layout
 
 ```
@@ -151,3 +154,8 @@ Website: https://wasabi.gaalpos.dev (GitHub Pages, served from `docs/`).
 It uses Kotlin and Jetpack Compose. JSON is parsed with the built-in
 `org.json` and images load with Coil. API reference:
 https://api-docs.retroachievements.org
+
+## License
+
+Wasabi is free software under the GNU General Public License v3.0. See
+[LICENSE](LICENSE).

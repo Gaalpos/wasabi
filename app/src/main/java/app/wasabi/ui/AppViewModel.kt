@@ -1,5 +1,6 @@
 package app.wasabi.ui
 
+import app.wasabi.BuildConfig
 import kotlinx.coroutines.sync.withPermit
 import app.wasabi.WidgetKind
 import app.wasabi.WidgetRow
@@ -811,6 +812,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Looks for a newer release. Quiet unless [manual] (then errors show). */
     fun checkForUpdates(manual: Boolean) {
+        if (!BuildConfig.SELF_UPDATE) return   // F-Droid delivers updates itself
         val busy = update is UpdateState.Checking || update is UpdateState.Downloading
         if (busy) return
         update = UpdateState.Checking
@@ -828,6 +830,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Downloads the available update, then asks the UI to install it. */
     fun startUpdate() {
+        if (!BuildConfig.SELF_UPDATE) return
         when (val u = update) {
             is UpdateState.Ready -> installRequest++
             is UpdateState.Available -> viewModelScope.launch {
