@@ -17,8 +17,8 @@ android {
         applicationId = "app.wasabi"
         minSdk = 26          // Retroid Pocket Classic ships Android 14 (API 34)
         targetSdk = 36
-        versionCode = 36
-        versionName = "1.35"
+        versionCode = 37
+        versionName = "1.36"
         buildConfigField("boolean", "SELF_UPDATE", (!fdroid).toString())
     }
 
